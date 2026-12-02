@@ -1627,3 +1627,106 @@ a:hover {
   z-index: 1100;
   border: 2px solid rgba(255, 255, 255, 0.85);
 }
+
+/* ==========================================================================
+   Тёмная тема (переключатель через data-theme="dark" + localStorage)
+   ========================================================================== */
+[data-theme='dark'] {
+  --color-bg: #0f172a;
+  --color-surface: #1e293b;
+  --color-surface-soft: #273549;
+  --color-dark: #020617;
+  --color-dark-border: #334155;
+  --color-text: #f1f5f9;
+  --color-muted: #cbd5e1;
+  --color-primary: #3b82f6;
+  --color-primary-dark: #60a5fa;
+  --color-success: #22c55e;
+  --color-success-bg: #143325;
+  --color-danger: #f87171;
+  --color-danger-bg: #3b1920;
+  --color-secondary: #94a3b8;
+  --color-border: #334155;
+  --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.35);
+  --shadow-md: 0 12px 28px rgba(0, 0, 0, 0.5);
+}
+
+[data-theme='dark'] .site-header {
+  border-bottom: 1px solid var(--color-dark-border);
+}
+
+[data-theme='dark'] .site-footer {
+  border-top: 1px solid var(--color-dark-border);
+}
+
+[data-theme='dark'] .order-form__input,
+[data-theme='dark'] .order-form__select,
+[data-theme='dark'] .order-form__textarea,
+[data-theme='dark'] .header-search__input {
+  background-color: #0f172a;
+  color: #f8fafc;
+  border-color: #475569;
+}
+
+[data-theme='dark'] .header-search__dropdown {
+  background-color: #1e293b;
+  border-color: #475569;
+}
+
+[data-theme='dark'] .edition-fieldset,
+[data-theme='dark'] .calc-check-item:has(input:checked),
+[data-theme='dark'] .calc-summary-tile {
+  background-color: #172554;
+  border-color: #3b82f6;
+}
+
+[data-theme='dark'] .calc-bar-track {
+  background-color: #334155;
+}
+
+[data-theme='dark'] .alert--info {
+  background-color: #172554;
+  border-color: #1d4ed8;
+  color: #dbeafe;
+}
+
+[data-theme='dark'] .alert--success {
+  background-color: #143325;
+  border-color: #15803d;
+  color: #dcfce7;
+}
+
+[data-theme='dark'] .order-dialog {
+  background-color: var(--color-surface);
+  color: var(--color-text);
+  border: 1px solid var(--color-border);
+}
+
+[data-theme='dark'] .product-table caption {
+  background-color: #020617;
+}
+
+[data-theme='dark'] .btn--outline-secondary {
+  color: #e2e8f0;
+  border-color: #64748b;
+}
+
+[data-theme='dark'] .btn--outline-secondary:hover {
+  background-color: #475569;
+  color: #ffffff;
+}
+
+[data-theme='dark'] .btn--primary,
+[data-theme='dark'] .btn--success {
+  color: #020617;
+}
+
+[data-theme='dark'] .btn--primary:hover {
+  background-color: #60a5fa;
+  color: #020617;
+}
+
+.theme-toggle-btn {
+  min-width: 40px;
+  padding-inline: 10px;
+}
