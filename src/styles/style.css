@@ -1730,3 +1730,75 @@ a:hover {
   min-width: 40px;
   padding-inline: 10px;
 }
+
+/* Блок отзывов на странице товара */
+.reviews-layout {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-lg);
+  align-items: start;
+}
+
+@media (min-width: 900px) {
+  .reviews-layout {
+    grid-template-columns: minmax(0, 1.25fr) minmax(300px, 0.75fr);
+  }
+}
+
+.reviews-list {
+  display: grid;
+  gap: 14px;
+}
+
+.review-card {
+  display: grid;
+  gap: 10px;
+  justify-items: start;
+}
+
+.review-card__head {
+  width: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.review-card__date {
+  font-size: 0.85rem;
+  color: var(--color-muted);
+}
+
+.review-card__stars {
+  color: #eab308;
+  font-size: 1.1rem;
+  letter-spacing: 2px;
+}
+
+.review-card__text {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.star-picker {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.star-picker__btn {
+  min-width: 38px;
+  min-height: 38px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background-color: var(--color-surface-soft);
+  color: var(--color-muted);
+  font-size: 1.2rem;
+  cursor: pointer;
+}
+
+.star-picker__btn.is-active {
+  color: #eab308;
+  border-color: #eab308;
+}
