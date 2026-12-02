@@ -17,6 +17,10 @@ body {
   position: static;
 }
 
+[data-theme='dark'] .header-search__input::placeholder {
+  color: #94a3b8;
+}
+
 @media (max-width: 767.98px) {
   .product-table thead {
     position: absolute;
@@ -111,8 +115,8 @@ body {
   }
 
   .back-to-top {
-    right: 28px;
-    bottom: 28px;
+    right: 24px;
+    bottom: 84px;
   }
 }
 
@@ -139,29 +143,62 @@ body {
 
   .site-header__bar {
     flex-wrap: nowrap;
+    gap: 12px;
+  }
+
+  .site-header__brand {
+    flex-shrink: 0;
+    white-space: nowrap;
+    font-size: 1.18rem;
   }
 
   .site-header__collapse {
     width: auto;
-    flex: 1;
+    flex: 1 1 auto;
+    min-width: 0;
     display: flex;
     flex-direction: row;
     align-items: center;
     justify-content: space-between;
+    gap: 12px;
     padding-top: 0;
     border-top: none;
-    margin-left: 16px;
+    margin-left: 8px;
+  }
+
+  .site-header__collapse > nav {
+    flex-shrink: 0;
   }
 
   .site-nav__list {
     flex-direction: row;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
     align-items: center;
+    gap: 2px;
+  }
+
+  .site-nav__link {
+    padding: 7px 9px;
+    font-size: 0.9rem;
+    white-space: nowrap;
   }
 
   .header-search {
-    width: 240px;
+    flex: 1 1 150px;
+    min-width: 140px;
+    max-width: 210px;
+  }
+
+  .header-actions {
+    flex-wrap: nowrap;
     flex-shrink: 0;
+    gap: 6px;
+  }
+
+  .header-actions .btn {
+    white-space: nowrap;
+    padding: 6px 10px;
+    font-size: 0.85rem;
   }
 
   .products-grid,
@@ -185,6 +222,34 @@ body {
   }
 }
 
+@media (min-width: 1200px) {
+  .site-header__brand {
+    font-size: 1.28rem;
+  }
+
+  .site-nav__list {
+    gap: 4px;
+  }
+
+  .site-nav__link {
+    padding: 8px 11px;
+    font-size: 0.94rem;
+  }
+
+  .header-search {
+    max-width: 230px;
+  }
+
+  .header-actions {
+    gap: 8px;
+  }
+
+  .header-actions .btn {
+    padding: 6px 12px;
+    font-size: 0.86rem;
+  }
+}
+
 @media (min-width: 1280px) {
   .catalog-layout .products-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -202,12 +267,5 @@ body {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
-  }
-}
-
-@media (min-width: 768px) {
-  .back-to-top {
-    right: 24px;
-    bottom: 84px;
   }
 }
