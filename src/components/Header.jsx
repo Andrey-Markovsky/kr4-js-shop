@@ -8,9 +8,15 @@ export function Header() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [query, setQuery] = useState('');
   const [searchOpen, setSearchOpen] = useState(false);
+  const [theme, setTheme] = useState(() => localStorage.getItem('shopproject_theme') || 'light');
   const searchRef = useRef(null);
   const location = useLocation();
   const navigate = useNavigate();
+
+  useEffect(() => {
+    document.documentElement.setAttribute('data-theme', theme);
+    localStorage.setItem('shopproject_theme', theme);
+  }, [theme]);
 
   useEffect(() => {
     setMenuOpen(false);
@@ -57,6 +63,10 @@ export function Header() {
       navigate(`/catalog?q=${encodeURIComponent(query.trim())}`);
     }
     setSearchOpen(false);
+  };
+
+  const toggleTheme = () => {
+    setTheme((prev) => (prev === 'light' ? 'dark' : 'light'));
   };
 
   const navClass = ({ isActive }) =>
@@ -147,6 +157,16 @@ export function Header() {
           </form>
 
           <div className="header-actions">
+            <button
+              type="button"
+              className="btn btn--sm btn--outline-light theme-toggle-btn"
+              onClick={toggleTheme}
+              aria-pressed={theme === 'dark'}
+              aria-label={theme === 'dark' ? 'Включить светлую тему' : 'Включить тёмную тему'}
+              title={theme === 'dark' ? 'Светлая тема' : 'Тёмная тема'}
+            >
+              {theme === 'dark' ? '☀' : '☾'}
+            </button>
             <NavLink
               to="/profile"
               className={({ isActive }) =>
