@@ -1,3 +1,4 @@
+import { ReviewsPage } from './pages/ReviewsPage.jsx';
 import React, { useEffect } from 'react';
 import { HashRouter, Link, Route, Routes, useLocation } from 'react-router-dom';
 import { StoreProvider, useStore } from './context/StoreContext.jsx';
@@ -40,6 +41,7 @@ function Layout() {
       <Header />
       <main id="main" className="main-content" tabIndex={-1}>
         <Routes>
+          <Route path="/reviews" element={<ReviewsPage />} />
           <Route path="/" element={<HomePage />} />
           <Route path="/catalog" element={<CatalogPage />} />
           <Route path="/product" element={<ProductPage />} />

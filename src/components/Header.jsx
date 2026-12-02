@@ -108,6 +108,7 @@ export function Header() {
                 </Link>
               </li>
               <li><NavLink className={navClass} to="/order">Заказ</NavLink></li>
+              <li><NavLink className={navClass} to="/reviews">Отзывы</NavLink></li>
               <li><NavLink className={navClass} to="/contacts">Контакты</NavLink></li>
             </ul>
           </nav>
