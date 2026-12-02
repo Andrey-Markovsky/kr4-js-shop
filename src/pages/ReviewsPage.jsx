@@ -20,7 +20,7 @@ export function ReviewsPage() {
   const [sortBy, setSortBy] = useState('newest');
 
   useEffect(() => {
-    document.title = 'Отзывы покупателей и Мастер отзывов — ShopProject';
+    document.title = 'Отзывы покупателей — ShopProject';
   }, []);
 
   useEffect(() => {
@@ -83,7 +83,7 @@ export function ReviewsPage() {
       </nav>
 
       <div className="page-header">
-        <h1>Отзывы покупателей и Мастер отзывов</h1>
+        <h1>Отзывы покупателей</h1>
       </div>
 
       {/* Сводная панель рейтинга */}
@@ -164,7 +164,7 @@ export function ReviewsPage() {
 
           {sorted.length === 0 ? (
             <div className="surface-card">
-              <p className="mt-0">По выбранному фильтру отзывов пока нет. Станьте первым в Мастере отзывов!</p>
+              <p className="mt-0">По выбранному фильтру отзывов пока нет. Вы можете оставить первый отзыв в форме справа.</p>
               <button
                 type="button"
                 className="btn btn--outline-primary"
@@ -234,8 +234,8 @@ export function ReviewsPage() {
           )}
         </section>
 
-        {/* Правая колонка: Мастер отзывов */}
-        <aside aria-label="Мастер добавления отзыва">
+        {/* Правая колонка: форма добавления отзыва */}
+        <aside aria-label="Форма добавления отзыва">
           <ReviewWizard onPublish={handlePublish} />
         </aside>
       </div>
