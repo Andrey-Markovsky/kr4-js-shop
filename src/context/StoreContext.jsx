@@ -1,6 +1,7 @@
-import React, { createContext, useContext, useEffect, useRef, useState } from 'react';
-import { PRODUCTS, PROMO_CODES } from '../data/products.js';
-import { calculateDiscount, calculateFinalPrice } from '../utils/productUtils.js';
+import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
+import { PRODUCTS } from '../data/products.js';
+import { evaluatePromo } from '../data/promos.js';
+import { calculateFinalPrice } from '../utils/productUtils.js';
 
 const StoreContext = createContext(null);
 
@@ -9,7 +10,10 @@ const KEYS = {
   favorites: 'shopproject_favorites',
   profile: 'shopproject_profile',
   promo: 'shopproject_promo',
-  orders: 'shopproject_orders'
+  usedPromos: 'shopproject_used_promos',
+  orders: 'shopproject_orders',
+  compare: 'shopproject_compare',
+  viewed: 'shopproject_viewed'
 };
 
 const DEFAULT_PROFILE = {
@@ -31,41 +35,33 @@ export function StoreProvider({ children }) {
   const [favorites, setFavorites] = useState(() => readStorage(KEYS.favorites, [1, 3]));
   const [profile, setProfile] = useState(() => readStorage(KEYS.profile, DEFAULT_PROFILE));
   const [promoCode, setPromoCode] = useState(() => readStorage(KEYS.promo, ''));
+  const [usedPromos, setUsedPromos] = useState(() => readStorage(KEYS.usedPromos, []));
   const [orders, setOrders] = useState(() => readStorage(KEYS.orders, []));
+  const [compareIds, setCompareIds] = useState(() => readStorage(KEYS.compare, []));
+  const [viewedHistory, setViewedHistory] = useState(() => readStorage(KEYS.viewed, []));
   const [quickOrderProduct, setQuickOrderProduct] = useState(null);
   const [toast, setToast] = useState(null);
   const toastTimerRef = useRef(null);
 
-  useEffect(() => {
-    localStorage.setItem(KEYS.cart, JSON.stringify(cart));
-  }, [cart]);
+  useEffect(() => { localStorage.setItem(KEYS.cart, JSON.stringify(cart)); }, [cart]);
+  useEffect(() => { localStorage.setItem(KEYS.favorites, JSON.stringify(favorites)); }, [favorites]);
+  useEffect(() => { localStorage.setItem(KEYS.profile, JSON.stringify(profile)); }, [profile]);
+  useEffect(() => { localStorage.setItem(KEYS.promo, JSON.stringify(promoCode)); }, [promoCode]);
+  useEffect(() => { localStorage.setItem(KEYS.usedPromos, JSON.stringify(usedPromos)); }, [usedPromos]);
+  useEffect(() => { localStorage.setItem(KEYS.orders, JSON.stringify(orders)); }, [orders]);
+  useEffect(() => { localStorage.setItem(KEYS.compare, JSON.stringify(compareIds)); }, [compareIds]);
+  useEffect(() => { localStorage.setItem(KEYS.viewed, JSON.stringify(viewedHistory)); }, [viewedHistory]);
 
-  useEffect(() => {
-    localStorage.setItem(KEYS.favorites, JSON.stringify(favorites));
-  }, [favorites]);
-
-  useEffect(() => {
-    localStorage.setItem(KEYS.profile, JSON.stringify(profile));
-  }, [profile]);
-
-  useEffect(() => {
-    localStorage.setItem(KEYS.promo, JSON.stringify(promoCode));
-  }, [promoCode]);
-
-  useEffect(() => {
-    localStorage.setItem(KEYS.orders, JSON.stringify(orders));
-  }, [orders]);
-
-  const dismissToast = () => {
+  const dismissToast = useCallback(() => {
     if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
     setToast(null);
-  };
+  }, []);
 
-  const showToast = (text, actionLink = null) => {
+  const showToast = useCallback((text, actionLink = null) => {
     if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
     setToast({ text, actionLink, id: Date.now() });
     toastTimerRef.current = setTimeout(() => setToast(null), 3500);
-  };
+  }, []);
 
   const addToCart = (productId, edition = 'base') => {
     const product = PRODUCTS.find((item) => item.id === productId);
@@ -180,6 +176,53 @@ export function StoreProvider({ children }) {
 
   const clearFavorites = () => setFavorites([]);
 
+  const toggleCompare = (productId) => {
+    const product = PRODUCTS.find((p) => p.id === productId);
+    if (!product) return false;
+    if (compareIds.includes(productId)) {
+      setCompareIds((prev) => prev.filter((id) => id !== productId));
+      showToast(`Убрано из сравнения: ${product.title}`);
+      return false;
+    }
+    if (compareIds.length >= 4) {
+      showToast('Можно сравнивать не более 4 комплектов одновременно.', {
+        to: '/compare',
+        label: 'Открыть сравнение'
+      });
+      return false;
+    }
+    setCompareIds((prev) => [...prev, productId]);
+    showToast(`Добавлено к сравнению: ${product.title}`, {
+      to: '/compare',
+      label: 'Сравнить'
+    });
+    return true;
+  };
+
+  const removeCompare = (productId) => {
+    setCompareIds((prev) => prev.filter((id) => id !== productId));
+  };
+
+  const clearCompare = () => setCompareIds([]);
+
+  const setCompareList = (ids) => {
+    setCompareIds(ids.slice(0, 4));
+  };
+
+  const recordProductView = useCallback((productId) => {
+    const numericId = Number(productId);
+    if (!numericId) return;
+    setViewedHistory((prev) => {
+      const withoutCurrent = prev.filter((entry) => entry.id !== numericId);
+      return [{ id: numericId, viewedAt: Date.now() }, ...withoutCurrent].slice(0, 6);
+    });
+  }, []);
+
+  const clearViewedHistory = () => {
+    setViewedHistory([]);
+    showToast('История просмотров очищена');
+  };
+
   const addOrderRecord = (orderData) => {
     const record = {
       id: `SP-${String(Date.now()).slice(-5)}`,
@@ -212,35 +255,39 @@ export function StoreProvider({ children }) {
   const cartSubtotal = cartDetailed.reduce((sum, item) => sum + item.lineTotal, 0);
   const cartProductSavings = cartDetailed.reduce((sum, item) => sum + item.lineSavings, 0);
 
-  const activePromo = promoCode ? PROMO_CODES[promoCode] || null : null;
-  const isPromoApplicable = Boolean(activePromo && cartSubtotal >= activePromo.minTotal);
-  const promoDiscount = isPromoApplicable
-    ? calculateDiscount(cartSubtotal, activePromo.percent)
-    : 0;
+  const promoEvaluation = promoCode
+    ? evaluatePromo(promoCode, cartDetailed, cartSubtotal, usedPromos)
+    : { ok: false, promo: null, discount: 0, message: '' };
+
+  const activePromo = promoEvaluation.promo;
+  const isPromoApplicable = promoEvaluation.ok;
+  const promoDiscount = promoEvaluation.ok ? promoEvaluation.discount : 0;
 
   const cartTotal = Math.max(0, cartSubtotal - promoDiscount);
   const cartTotalSavings = cartProductSavings + promoDiscount;
 
   const applyPromoCode = (rawInput) => {
-    const code = rawInput.trim().toUpperCase();
-    const found = PROMO_CODES[code];
-    if (!found) {
-      return { ok: false, message: 'Промокод не найден. Попробуйте STUDENT10 или MIREA15.' };
+    const result = evaluatePromo(rawInput, cartDetailed, cartSubtotal, usedPromos);
+    if (!result.ok) {
+      return result;
     }
-    if (cartSubtotal < found.minTotal) {
-      return {
-        ok: false,
-        message: `Промокод ${found.code} действует при сумме корзины от ${found.minTotal.toLocaleString('ru-RU')} руб.`
-      };
-    }
-    setPromoCode(found.code);
-    showToast(`Промокод ${found.code} применён (−${found.percent}%)`);
-    return { ok: true, message: `Применена скидка −${found.percent}% по промокоду ${found.code}.` };
+    setPromoCode(result.promo.code);
+    showToast(result.message);
+    return result;
   };
 
   const removePromoCode = () => {
     setPromoCode('');
     showToast('Промокод снят');
+  };
+
+  const completeCartOrder = () => {
+    if (isPromoApplicable && activePromo?.oneTime) {
+      setUsedPromos((prev) =>
+        prev.includes(activePromo.code) ? prev : [...prev, activePromo.code]
+      );
+    }
+    clearCart();
   };
 
   return (
@@ -255,10 +302,13 @@ export function StoreProvider({ children }) {
         cartTotalSavings,
         promoCode,
         activePromo,
+        promoEvaluation,
         isPromoApplicable,
         promoDiscount,
+        usedPromos,
         applyPromoCode,
         removePromoCode,
+        completeCartOrder,
         addToCart,
         addManyToCart,
         updateCartQty,
@@ -268,6 +318,14 @@ export function StoreProvider({ children }) {
         favorites,
         toggleFavorite,
         clearFavorites,
+        compareIds,
+        toggleCompare,
+        removeCompare,
+        clearCompare,
+        setCompareList,
+        viewedHistory,
+        recordProductView,
+        clearViewedHistory,
         profile,
         setProfile,
         orders,

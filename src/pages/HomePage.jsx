@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { HERO_PHOTO_ID, PRODUCTS, buildImageUrl } from '../data/products.js';
 import { ProductCard } from '../components/ProductCard.jsx';
 import { BundleCalculator } from '../components/BundleCalculator.jsx';
+import { RecentlyViewed } from '../components/RecentlyViewed.jsx';
 
 export function HomePage() {
   const popularProducts = PRODUCTS.filter((p) => p.isPopular);
@@ -28,6 +29,7 @@ export function HomePage() {
             </p>
             <div className="hero__actions">
               <Link className="btn btn--primary" to="/catalog">Открыть каталог</Link>
+              <Link className="btn btn--outline-primary" to="/quiz">Умный подбор</Link>
               <button type="button" className="btn btn--outline-secondary" onClick={scrollToCalc}>
                 Рассчитать выгоду
               </button>
@@ -64,6 +66,22 @@ export function HomePage() {
         </div>
       </section>
 
+      <section className="section pt-0">
+        <div className="surface-card quiz-promo-strip">
+          <div>
+            <span className="badge badge--success">Подбор за 30 секунд</span>
+            <h2 className="panel-heading mt-sm no-margin">Не знаете, какой комплект выбрать?</h2>
+            <p className="muted-text mt-sm no-margin">
+              Пройдите короткий квиз из 4 вопросов — алгоритм рассчитает процент совпадения и соберёт Топ-3 решения под ваш бюджет и уровень.
+            </p>
+          </div>
+          <div className="header-actions">
+            <Link to="/quiz" className="btn btn--primary">Запустить умный подбор</Link>
+            <Link to="/compare" className="btn btn--outline-secondary">Сравнение товаров</Link>
+          </div>
+        </div>
+      </section>
+
       <section className="section" id="advantages">
         <div className="section-header">
           <h2>Преимущества комплектов ShopProject</h2>
@@ -82,7 +100,7 @@ export function HomePage() {
           <div className="advantage-card">
             <span className="badge badge--primary badge--start">React и JS</span>
             <h3>Интерактивность и безопасность</h3>
-            <p>Живой поиск, корзина, избранное с сохранением в localStorage и безопасный рендер без innerHTML.</p>
+            <p>Живой поиск, корзина с промокодами, сравнение, квиз-подборщик и сохранение в localStorage без innerHTML.</p>
           </div>
         </div>
       </section>
@@ -99,6 +117,8 @@ export function HomePage() {
         </div>
       </section>
 
+      <RecentlyViewed />
+
       <BundleCalculator />
 
       <section className="section" id="faq">
@@ -114,17 +134,15 @@ export function HomePage() {
             </p>
           </details>
           <details className="faq-item">
-            <summary>Сохраняются ли корзина и избранное после перезагрузки?</summary>
+            <summary>Как применить промокод в корзине?</summary>
             <p>
-              Да, выбранные комплекты, редакции Base/Pro и настройки личного кабинета автоматически
-              сохраняются в localStorage браузера.
+              Добавьте комплекты в корзину, перейдите на страницу «Корзина» и введите промокод (например, STUDENT10, FIXED500, REACT20 или WELCOME25) — итоговая стоимость пересчитается автоматически.
             </p>
           </details>
           <details className="faq-item">
-            <summary>Как проверить работу адаптивных изображений и доступности?</summary>
+            <summary>Сохраняются ли корзина, сравнение и история просмотров?</summary>
             <p>
-              Откройте DevTools → Network (фильтр Img) для проверки WebP/srcset и вкладку Lighthouse
-              (категория Accessibility) для аудита доступности.
+              Да, корзина, промокоды, список сравнения, история просмотренных товаров и избранное автоматически сохраняются в localStorage браузера.
             </p>
           </details>
         </div>

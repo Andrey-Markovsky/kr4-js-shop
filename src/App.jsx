@@ -1,10 +1,10 @@
-import { ReviewsPage } from './pages/ReviewsPage.jsx';
 import React, { useEffect } from 'react';
 import { HashRouter, Link, Route, Routes, useLocation } from 'react-router-dom';
 import { StoreProvider, useStore } from './context/StoreContext.jsx';
 import { Header } from './components/Header.jsx';
 import { Footer } from './components/Footer.jsx';
 import { OrderDialog } from './components/OrderDialog.jsx';
+import { CompareBar } from './components/CompareBar.jsx';
 import { HomePage } from './pages/HomePage.jsx';
 import { CatalogPage } from './pages/CatalogPage.jsx';
 import { ProductPage } from './pages/ProductPage.jsx';
@@ -12,6 +12,9 @@ import { CartPage } from './pages/CartPage.jsx';
 import { OrderPage } from './pages/OrderPage.jsx';
 import { ProfilePage } from './pages/ProfilePage.jsx';
 import { ContactsPage } from './pages/ContactsPage.jsx';
+import { ReviewsPage } from './pages/ReviewsPage.jsx';
+import { ComparePage } from './pages/ComparePage.jsx';
+import { QuizPage } from './pages/QuizPage.jsx';
 
 function ScrollToTop() {
   const { pathname } = useLocation();
@@ -41,13 +44,15 @@ function Layout() {
       <Header />
       <main id="main" className="main-content" tabIndex={-1}>
         <Routes>
-          <Route path="/reviews" element={<ReviewsPage />} />
           <Route path="/" element={<HomePage />} />
           <Route path="/catalog" element={<CatalogPage />} />
           <Route path="/product" element={<ProductPage />} />
           <Route path="/product/:id" element={<ProductPage />} />
+          <Route path="/compare" element={<ComparePage />} />
+          <Route path="/quiz" element={<QuizPage />} />
           <Route path="/cart" element={<CartPage />} />
           <Route path="/order" element={<OrderPage />} />
+          <Route path="/reviews" element={<ReviewsPage />} />
           <Route path="/profile" element={<ProfilePage />} />
           <Route path="/contacts" element={<ContactsPage />} />
           <Route path="*" element={<HomePage />} />
@@ -55,6 +60,7 @@ function Layout() {
       </main>
       <Footer />
       <OrderDialog />
+      <CompareBar />
 
       {toast && (
         <div className="toast" role="status" aria-live="polite">

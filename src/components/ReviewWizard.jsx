@@ -84,14 +84,14 @@ export function ReviewWizard({ defaultProductId = 1, onPublish }) {
   return (
     <div className="surface-card wizard-card">
       <div className="wizard-card__head">
-        <h2 className="panel-heading no-margin">Мастер отзывов</h2>
+        <h2 className="panel-heading no-margin">Оставить отзыв</h2>
         <p className="muted-text wizard-card__sub">
-          Оставьте отзыв в 3 простых шага — он сразу появится в ленте
+          Заполните 3 шага — отзыв сразу появится в общей ленте
         </p>
       </div>
 
-      {/* Индикатор шагов мастера */}
-      <ol className="wizard-steps" aria-label="Шаги мастера отзывов">
+      {/* Индикатор этапов */}
+      <ol className="wizard-steps" aria-label="Этапы заполнения отзыва">
         {STEPS.map((item) => (
           <li
             key={item.num}

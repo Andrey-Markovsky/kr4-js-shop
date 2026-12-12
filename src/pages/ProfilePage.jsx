@@ -1,12 +1,14 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { PRODUCTS } from '../data/products.js';
+import { PROMO_CODES } from '../data/promos.js';
 import { ProductCard } from '../components/ProductCard.jsx';
+import { RecentlyViewed } from '../components/RecentlyViewed.jsx';
 import { useStore } from '../context/StoreContext.jsx';
 import { formatPrice } from '../utils/productUtils.js';
 
 export function ProfilePage() {
-  const { favorites, clearFavorites, profile, setProfile, orders } = useStore();
+  const { favorites, clearFavorites, profile, setProfile, orders, usedPromos, promoCode, showToast } = useStore();
   const [nameInput, setNameInput] = useState(profile.name);
   const [specInput, setSpecInput] = useState(profile.specialization);
   const [saved, setSaved] = useState(false);
@@ -30,6 +32,16 @@ export function ProfilePage() {
     setProfile({ name: nameInput.trim(), specialization: specInput.trim() });
     setSaved(true);
     setTimeout(() => setSaved(false), 2500);
+  };
+
+  const handleCopyCode = (code) => {
+    if (navigator.clipboard?.writeText) {
+      navigator.clipboard.writeText(code).catch(() => {});
+    }
+    showToast(`Промокод ${code} скопирован! Введите его в корзине.`, {
+      to: '/cart',
+      label: 'В корзину'
+    });
   };
 
   return (
@@ -94,6 +106,44 @@ export function ProfilePage() {
         </section>
 
         <div className="stack-lg">
+          <section className="surface-card" aria-labelledby="my-promos-heading">
+            <div className="page-header">
+              <div>
+                <h2 id="my-promos-heading" className="no-margin">Мои промокоды</h2>
+                <p className="muted-text profile-card__role">
+                  Вводятся в корзине для пересчёта итоговой стоимости
+                </p>
+              </div>
+              <Link to="/cart" className="btn btn--sm btn--primary">Открыть корзину</Link>
+            </div>
+
+            <div className="promo-grid">
+              {PROMO_CODES.map((item) => {
+                const used = item.oneTime && usedPromos.includes(item.code);
+                const active = promoCode === item.code;
+                return (
+                  <div key={item.code} className={`promo-card ${active ? 'is-active' : ''}`}>
+                    <div className="promo-card__top">
+                      <strong className="promo-card__code">{item.code}</strong>
+                      <span className={`badge badge--${used ? 'secondary' : active ? 'success' : 'primary'}`}>
+                        {used ? 'Использован' : active ? 'В корзине' : item.title}
+                      </span>
+                    </div>
+                    <p className="promo-card__desc">{item.description}</p>
+                    <button
+                      type="button"
+                      className="btn btn--sm btn--outline-secondary"
+                      disabled={used}
+                      onClick={() => handleCopyCode(item.code)}
+                    >
+                      Скопировать код
+                    </button>
+                  </div>
+                );
+              })}
+            </div>
+          </section>
+
           <section className="surface-card" aria-labelledby="fav-heading">
             <div className="page-header">
               <div>
@@ -146,6 +196,8 @@ export function ProfilePage() {
           </section>
         </div>
       </div>
+
+      <RecentlyViewed showEmpty={true} />
     </div>
   );
 }

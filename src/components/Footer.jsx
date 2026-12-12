@@ -23,9 +23,11 @@ export function Footer() {
             <ul className="site-footer__nav">
               <li><Link to="/">Главная страница</Link></li>
               <li><Link to="/catalog">Каталог комплектов</Link></li>
-              <li><Link to="/cart">Корзина</Link></li>
+              <li><Link to="/quiz">Умный подбор комплекта</Link></li>
+              <li><Link to="/compare">Сравнение товаров</Link></li>
+              <li><Link to="/reviews">Отзывы покупателей</Link></li>
+              <li><Link to="/cart">Корзина и промокоды</Link></li>
               <li><Link to="/profile">Личный кабинет и Избранное</Link></li>
-              <li><Link to="/order">Оформление заявки</Link></li>
               <li><Link to="/contacts">Контакты редакции</Link></li>
             </ul>
           </div>

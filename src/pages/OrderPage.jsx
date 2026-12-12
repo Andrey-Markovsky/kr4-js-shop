@@ -5,7 +5,17 @@ import { useStore } from '../context/StoreContext.jsx';
 import { calculateFinalPrice, formatPrice } from '../utils/productUtils.js';
 
 export function OrderPage() {
-  const { cartDetailed, cartTotal, clearCart } = useStore();
+  const {
+    cartDetailed,
+    cartTotal,
+    activePromo,
+    isPromoApplicable,
+    promoDiscount,
+    completeCartOrder,
+    addOrderRecord,
+    showToast
+  } = useStore();
+
   const [form, setForm] = useState({
     name: '',
     email: '',
@@ -16,11 +26,17 @@ export function OrderPage() {
     agree: false
   });
   const [errors, setErrors] = useState({});
-  const [submitted, setSubmitted] = useState(false);
+  const [lastOrder, setLastOrder] = useState(null);
 
   useEffect(() => {
     document.title = 'Оформление заявки — ShopProject';
   }, []);
+
+  useEffect(() => {
+    if (cartDetailed.length === 0 && form.product === 'cart') {
+      setForm((prev) => ({ ...prev, product: '1-base' }));
+    }
+  }, [cartDetailed.length, form.product]);
 
   const validate = () => {
     const next = {};
@@ -32,15 +48,46 @@ export function OrderPage() {
     return next;
   };
 
+  const resolveOrderSummary = () => {
+    if (form.product === 'cart') {
+      const promoLabel = isPromoApplicable && activePromo ? `, промокод ${activePromo.code}` : '';
+      return {
+        productTitle: `Заказ из корзины (${cartDetailed.length} поз.${promoLabel})`,
+        total: cartTotal
+      };
+    }
+    const [idStr, ed] = form.product.split('-');
+    const found = PRODUCTS.find((p) => String(p.id) === idStr);
+    if (!found) return { productTitle: 'Комплект ShopProject', total: null };
+    const raw = ed === 'pro' ? found.pricePro : found.price;
+    return {
+      productTitle: `${found.title} (${ed.toUpperCase()})`,
+      total: calculateFinalPrice(raw, found.discountPercent)
+    };
+  };
+
   const handleSubmit = (e) => {
     e.preventDefault();
     const nextErrors = validate();
     setErrors(nextErrors);
     if (Object.keys(nextErrors).length > 0) return;
 
-    if (form.product === 'cart') clearCart();
-    setSubmitted(true);
+    const summary = resolveOrderSummary();
+    const record = addOrderRecord({
+      customerName: form.name.trim(),
+      email: form.email.trim(),
+      ...summary
+    });
+
+    if (form.product === 'cart') completeCartOrder();
+    setLastOrder(record);
+    showToast(`Заявка ${record.id} успешно отправлена!`);
     setForm({ name: '', email: '', phone: '', product: '1-base', date: '', comment: '', agree: false });
+  };
+
+  const updateField = (patch) => {
+    if (lastOrder) setLastOrder(null);
+    setForm((prev) => ({ ...prev, ...patch }));
   };
 
   return (
@@ -60,8 +107,11 @@ export function OrderPage() {
 
         {cartDetailed.length > 0 && (
           <div className="alert alert--info mb-md">
-            В вашей корзине выбрано позиций: <strong>{cartDetailed.length}</strong> на сумму{' '}
-            <strong>{formatPrice(cartTotal)}</strong>.
+            В вашей корзине позиций: <strong>{cartDetailed.length}</strong> на итоговую сумму{' '}
+            <strong>{formatPrice(cartTotal)}</strong>
+            {isPromoApplicable && activePromo
+              ? ` (учтён промокод ${activePromo.code}: −${formatPrice(promoDiscount)})`
+              : '.'}
           </div>
         )}
 
@@ -75,7 +125,7 @@ export function OrderPage() {
               autoComplete="given-name"
               placeholder="Александр"
               value={form.name}
-              onChange={(e) => setForm({ ...form, name: e.target.value })}
+              onChange={(e) => updateField({ name: e.target.value })}
               aria-invalid={Boolean(errors.name)}
               aria-describedby={errors.name ? 'ord-name-err' : undefined}
               required
@@ -92,7 +142,7 @@ export function OrderPage() {
               autoComplete="email"
               placeholder="student@mail.ru"
               value={form.email}
-              onChange={(e) => setForm({ ...form, email: e.target.value })}
+              onChange={(e) => updateField({ email: e.target.value })}
               aria-invalid={Boolean(errors.email)}
               aria-describedby={errors.email ? 'ord-email-err' : undefined}
               required
@@ -109,7 +159,7 @@ export function OrderPage() {
               autoComplete="tel"
               placeholder="+7 (900) 000-00-00"
               value={form.phone}
-              onChange={(e) => setForm({ ...form, phone: e.target.value })}
+              onChange={(e) => updateField({ phone: e.target.value })}
               aria-invalid={Boolean(errors.phone)}
               aria-describedby={errors.phone ? 'ord-phone-err' : undefined}
               required
@@ -124,7 +174,7 @@ export function OrderPage() {
               className="order-form__input"
               type="date"
               value={form.date}
-              onChange={(e) => setForm({ ...form, date: e.target.value })}
+              onChange={(e) => updateField({ date: e.target.value })}
             />
           </div>
 
@@ -134,7 +184,7 @@ export function OrderPage() {
               id="ord-product"
               className="order-form__select"
               value={form.product}
-              onChange={(e) => setForm({ ...form, product: e.target.value })}
+              onChange={(e) => updateField({ product: e.target.value })}
               aria-invalid={Boolean(errors.product)}
               required
             >
@@ -161,7 +211,7 @@ export function OrderPage() {
               className="order-form__textarea"
               placeholder="Укажите пожелания по комплектации или консультации..."
               value={form.comment}
-              onChange={(e) => setForm({ ...form, comment: e.target.value })}
+              onChange={(e) => updateField({ comment: e.target.value })}
             />
           </div>
 
@@ -171,7 +221,7 @@ export function OrderPage() {
                 id="ord-agree"
                 type="checkbox"
                 checked={form.agree}
-                onChange={(e) => setForm({ ...form, agree: e.target.checked })}
+                onChange={(e) => updateField({ agree: e.target.checked })}
                 aria-invalid={Boolean(errors.agree)}
               />
               <span>Я согласен на обработку персональных данных *</span>
@@ -186,7 +236,7 @@ export function OrderPage() {
               className="btn btn--outline-secondary"
               onClick={() => {
                 setErrors({});
-                setSubmitted(false);
+                setLastOrder(null);
                 setForm({ name: '', email: '', phone: '', product: '1-base', date: '', comment: '', agree: false });
               }}
             >
@@ -195,9 +245,10 @@ export function OrderPage() {
           </div>
         </form>
 
-        {submitted && (
+        {lastOrder && (
           <div className="alert alert--success mt-md" role="status" aria-live="polite">
-            Заявка успешно отправлена! Мы направим ссылку на материалы на указанный e-mail.
+            <strong>Заявка {lastOrder.id} принята!</strong> Комплект: {lastOrder.productTitle}
+            {lastOrder.total !== null ? ` (${formatPrice(lastOrder.total)})` : ''}. Подтверждение отправлено на {lastOrder.email}.
           </div>
         )}
       </div>

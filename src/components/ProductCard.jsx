@@ -6,11 +6,12 @@ import { useStore } from '../context/StoreContext.jsx';
 import { calculateFinalPrice, formatPrice, getProductStatus } from '../utils/productUtils.js';
 
 export function ProductCard({ product }) {
-  const { addToCart, openQuickOrder } = useStore();
+  const { addToCart, openQuickOrder, compareIds, toggleCompare } = useStore();
   const [justAdded, setJustAdded] = useState(false);
 
   const finalPrice = calculateFinalPrice(product.price, product.discountPercent);
   const status = getProductStatus(product);
+  const inCompare = compareIds.includes(product.id);
 
   const handleAdd = () => {
     const ok = addToCart(product.id, 'base');
@@ -84,15 +85,25 @@ export function ProductCard({ product }) {
           <FavoriteButton productId={product.id} productTitle={product.title} />
         </div>
 
-        {product.isAvailable && (
+        <div className="product-card__footer-links">
           <button
             type="button"
-            className="product-card__quick-link"
-            onClick={() => openQuickOrder(product.title)}
+            className={`product-card__compare-link ${inCompare ? 'is-active' : ''}`}
+            aria-pressed={inCompare}
+            onClick={() => toggleCompare(product.id)}
           >
-            Быстрый заказ в 1 клик
+            {inCompare ? 'В сравнении (убрать)' : '+ Сравнить'}
           </button>
-        )}
+          {product.isAvailable && (
+            <button
+              type="button"
+              className="product-card__quick-link"
+              onClick={() => openQuickOrder(product.title)}
+            >
+              Быстрый заказ
+            </button>
+          )}
+        </div>
       </div>
     </article>
   );

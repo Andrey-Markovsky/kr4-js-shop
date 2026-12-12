@@ -80,10 +80,11 @@ export function CatalogPage() {
       <div className="page-header">
         <h1>Каталог цифровых комплектов</h1>
         <div className="header-actions">
+          <Link className="btn btn--primary" to="/quiz">Подобрать комплект</Link>
+          <Link className="btn btn--outline-primary" to="/compare">Сравнение</Link>
           <button type="button" className="btn btn--outline-secondary" onClick={scrollToCalc}>
             Калькулятор выгоды
           </button>
-          <Link className="btn btn--outline-primary" to="/profile">Избранное</Link>
         </div>
       </div>
 

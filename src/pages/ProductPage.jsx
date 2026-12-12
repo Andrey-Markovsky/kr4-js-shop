@@ -3,24 +3,28 @@ import { Link, useParams } from 'react-router-dom';
 import { PRODUCTS, buildImageUrl, createFallbackCoverSvg } from '../data/products.js';
 import { ResponsiveImage } from '../components/ResponsiveImage.jsx';
 import { FavoriteButton } from '../components/FavoriteButton.jsx';
+import { RecentlyViewed } from '../components/RecentlyViewed.jsx';
 import { useStore } from '../context/StoreContext.jsx';
 import { calculateFinalPrice, formatPrice, getProductStatus } from '../utils/productUtils.js';
 
 export function ProductPage() {
   const { id } = useParams();
-  const { addToCart, openQuickOrder } = useStore();
+  const { addToCart, openQuickOrder, compareIds, toggleCompare, recordProductView } = useStore();
   const product = PRODUCTS.find((p) => String(p.id) === String(id)) || PRODUCTS[0];
 
   const [activePhoto, setActivePhoto] = useState(product.photoId);
   const [edition, setEdition] = useState('base');
   const [justAdded, setJustAdded] = useState(false);
 
+  const inCompare = compareIds.includes(product.id);
+
   useEffect(() => {
     setActivePhoto(product.photoId);
     setEdition('base');
     setJustAdded(false);
     document.title = `${product.title} — ShopProject`;
-  }, [product.id, product.photoId, product.title]);
+    recordProductView(product.id);
+  }, [product.id, product.photoId, product.title, recordProductView]);
 
   const rawPrice = edition === 'pro' ? product.pricePro : product.price;
   const finalPrice = calculateFinalPrice(rawPrice, product.discountPercent);
@@ -221,10 +225,18 @@ export function ProductPage() {
               )}
               <button
                 type="button"
+                className={`btn ${inCompare ? 'btn--success' : 'btn--outline-secondary'}`}
+                aria-pressed={inCompare}
+                onClick={() => toggleCompare(product.id)}
+              >
+                {inCompare ? 'В сравнении' : 'Сравнить'}
+              </button>
+              <button
+                type="button"
                 className="btn btn--outline-secondary"
                 onClick={scrollToComparison}
               >
-                Сравнить Base и Pro
+                Base и Pro
               </button>
               <FavoriteButton productId={product.id} productTitle={product.title} />
             </div>
@@ -286,6 +298,8 @@ export function ProductPage() {
           </table>
         </div>
       </section>
+
+      <RecentlyViewed excludeId={product.id} title="Вы недавно смотрели" />
     </div>
   );
 }
