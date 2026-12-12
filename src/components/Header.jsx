@@ -160,7 +160,7 @@ export function Header() {
           <div className="header-actions">
             <button
               type="button"
-              className="btn btn--sm btn--outline-light theme-toggle-btn"
+              className="btn btn--sm btn--outline-light icon-btn theme-toggle-btn"
               onClick={toggleTheme}
               aria-pressed={theme === 'dark'}
               aria-label={theme === 'dark' ? 'Включить светлую тему' : 'Включить тёмную тему'}
@@ -168,21 +168,54 @@ export function Header() {
             >
               {theme === 'dark' ? '☀' : '☾'}
             </button>
+
             <NavLink
               to="/profile"
               className={({ isActive }) =>
-                `btn btn--sm btn--outline-light ${isActive ? 'btn--light-active' : ''}`
+                `btn btn--sm btn--outline-light icon-btn ${isActive ? 'btn--light-active' : ''}`
               }
+              aria-label="Личный кабинет"
+              title="Личный кабинет"
             >
-              Личный кабинет
+              <svg
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                <circle cx="12" cy="7" r="4" />
+              </svg>
             </NavLink>
+
             <NavLink
               to="/cart"
               className={({ isActive }) =>
-                `btn btn--sm btn--primary ${isActive ? 'btn--primary-active' : ''}`
+                `btn btn--sm btn--primary icon-btn ${isActive ? 'btn--primary-active' : ''}`
               }
+              aria-label="Корзина"
+              title="Корзина"
             >
-              Корзина
+              <svg
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <circle cx="9" cy="21" r="1" />
+                <circle cx="20" cy="21" r="1" />
+                <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6" />
+              </svg>
             </NavLink>
           </div>
         </div>

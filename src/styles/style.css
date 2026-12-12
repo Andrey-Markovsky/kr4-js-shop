@@ -2389,3 +2389,23 @@ a:hover {
   border-color: #7f1d1d;
   color: #fecaca;
 }
+
+/* Компактные иконки в шапке и круглая кнопка Наверх */
+.site-header .header-actions .btn.icon-btn {
+  width: 40px;
+  min-width: 40px;
+  height: 38px;
+  min-height: 38px;
+  padding: 0;
+}
+
+.back-to-top {
+  width: 46px;
+  height: 46px;
+  min-height: 46px;
+  padding: 0;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
